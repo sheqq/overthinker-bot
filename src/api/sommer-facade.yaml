@@ -1,11 +1,11 @@
 openapi: 3.1.0
 info:
-  title: sommer-facade
-  description: REST API für sommer-bot.vercel.app
+  title: Overthinker REST API
+  description: REST API für den Overthinker Bot
   version: 0.0.5
 
 servers:
-  - url: https://sommer-bot.vercel.app/api/v1
+  - url: https://overthinker-bot.vercel.app/api
 
 security:
   - ApiKeyAuth: []
@@ -17,7 +17,7 @@ tags:
     description: Operationen rund um die Server
 
 paths:
-  /guild:
+  /v1/guild:
     post:
       tags: [guild]
       operationId: createGuild
@@ -39,7 +39,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalServerError'
-  /guild/{guildId}:
+  /v1/guild/{guildId}:
     parameters:
       - $ref: '#/components/parameters/GuildId'
     get:
@@ -76,13 +76,13 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalServerError'
-  /guild/{guildId}/level:
+  /v1/guild/{guildId}/level:
     parameters:
       - $ref: '#/components/parameters/GuildId'
     get:
       tags: [level]
       operationId: getAllLevels
-      summary: Get all Levels
+      summary: Erhalte alle Level für einen Server
       responses:
         '200':
           $ref: '#/components/responses/LevelListSuccess'
@@ -112,7 +112,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /guild/{guildId}/user/{userId}/level:
+  /v1/guild/{guildId}/user/{userId}/level:
     parameters:
       - $ref: '#/components/parameters/UserId'
       - $ref: '#/components/parameters/GuildId'
@@ -175,14 +175,14 @@ components:
       required: true
       description: ID des Servers
       schema:
-        $ref: '#/components/schemas/GuildIdentifier'
+        $ref: '#/components/schemas/GuildId'
     UserId:
       name: userId
       in: path
       required: true
       description: ID des Nutzers
       schema:
-        $ref: '#/components/schemas/UserIdentifier'
+        $ref: '#/components/schemas/UserId'
   responses:
     GuildSuccess:
       description: Erfolgreiche Antwort mit Serverdaten
@@ -220,10 +220,10 @@ components:
     ColorsEnabled:
       type: boolean
       example: true
-    GuildIdentifier:
+    GuildId:
       type: string
       example: "2347247625478"
-    UserIdentifier:
+    UserId:
       type: string
       example: "Max"
     XP:
@@ -231,7 +231,7 @@ components:
       minimum: 0
       description: XP-Fortschritt im aktuellen Level; bei Levelaufstieg wird der Wert auf 0 gesetzt
       example: 0
-    LevelNumber:
+    LevelValue:
       type: integer
       minimum: 1
       default: 1
@@ -245,13 +245,13 @@ components:
         - xp
       properties:
         guildId:
-          $ref: '#/components/schemas/GuildIdentifier'
+          $ref: '#/components/schemas/GuildId'
         userId:
-          $ref: '#/components/schemas/UserIdentifier'
+          $ref: '#/components/schemas/UserId'
         xp:
           $ref: '#/components/schemas/XP'
         level:
-          $ref: '#/components/schemas/LevelNumber'
+          $ref: '#/components/schemas/LevelValue'
     Guild:
       type: object
       required:
@@ -259,7 +259,7 @@ components:
         - name
       properties:
         guildId:
-          $ref: '#/components/schemas/GuildIdentifier'
+          $ref: '#/components/schemas/GuildId'
         name:
           type: string
           minLength: 1
@@ -365,15 +365,15 @@ components:
                     type: string
             - type: "null"
     User:
-      type: object
-      required:
-        - userId
-        - guildId
-      properties:
-        userId:
-          $ref: '#/components/schemas/UserIdentifier'
-        guildId:
-          type: array
-          items:
-            type: string
-          example: ["2347247625478", "2347247625479"]
+        type: object
+        required:
+          - userId
+          - guildId
+        properties:
+          userId:
+            $ref: '#/components/schemas/UserId'
+          guildId:
+            type: array
+            items:
+              type: string
+            example: ["2347247625478", "2347247625479"]
